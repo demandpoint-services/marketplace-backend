@@ -22,8 +22,9 @@ function createMarketplaceServices(db, mongo) {
   const tx = work => mongo.withSession(session => session.withTransaction(() => work(session), {
     readConcern: { level: "snapshot" }, writeConcern: { w: "majority" },
   }));
-  async function notice({ recipient, bookingId, conversationId, type, title, createdAt = new Date() }, session) {
-    await notifications.insertOne({ recipient, bookingId, conversationId, type, title, createdAt, isRead: false }, { session });
+  async function notice({ recipient, bookingId, conversationId, orderId, type, title, createdAt = new Date() }, session) {
+    await notifications.insertOne({ recipient, bookingId, conversationId,
+      ...(orderId && { orderId, shoppingFixture: "stage-3-v1" }), type, title, createdAt, isRead: false }, { session });
   }
   function person(id) {
     return users.findOne({ ...synthetic, _id: id }, { projection: personProjection });
